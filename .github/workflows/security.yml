@@ -36,7 +36,9 @@ jobs:
         run: python manage.py test
 
       - name: Scan Python code
+        if: always()
         run: bandit -r class_participation participation -ll
 
       - name: Check dependencies for known vulnerabilities
+        if: always()
         run: pip-audit -r requirements.txt
