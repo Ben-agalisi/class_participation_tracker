@@ -1,0 +1,42 @@
+name: Security checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  django-and-security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install project and security tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt bandit pip-audit
+
+      - name: Django system checks
+        run: python manage.py check
+
+      - name: Run application tests
+        run: python manage.py test
+
+      - name: Scan Python code
+        run: bandit -r class_participation participation -ll
+
+      - name: Check dependencies for known vulnerabilities
+        run: pip-audit -r requirements.txt
